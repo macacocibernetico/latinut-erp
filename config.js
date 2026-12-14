@@ -4,7 +4,7 @@
 // sheetUrl: opcional. Si se deja vacío, cada usuario pega el link de la planilla
 //           la primera vez y queda guardado en el navegador.
 window.LATINUT_CONFIG = {
-  clientId: '',
+  clientId: '188337127930-m5gvtnbu2eh7pl252lc3bnep6q8nu037.apps.googleusercontent.com',
   allowedDomain: 'latinutsa.com',
   sheetUrl: '',
   sheetTab: 'Datos'
