@@ -24,9 +24,9 @@
 
 /* ── Usuario en la barra superior ─────────────────────────── */
 .user-box{display:flex;align-items:center;gap:6px;margin-left:8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.2)}
-.user-email{font-size:11px;color:rgba(255,255,255,.75);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-email{font-size:11px;color:rgba(255,255,255,.85);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icon-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer}
-.icon-btn:hover{background:var(--gold);border-color:var(--gold)}
+.icon-btn:hover{background:var(--gold2);border-color:var(--gold2);color:var(--dark)}
 
 /* ── Pestaña Importar ─────────────────────────────────────── */
 #tab-importar.active{display:flex;flex-direction:column;gap:16px}
@@ -35,16 +35,16 @@
 .imp-sub{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.5}
 .imp-stats{display:flex;gap:28px;flex-wrap:wrap}
 .imp-stat-val{font-size:18px;font-weight:800;color:var(--teal)}
-.imp-stat-lbl{font-size:10px;color:var(--gray2);text-transform:uppercase;letter-spacing:.06em}
+.imp-stat-lbl{font-size:11px;color:var(--gray2);text-transform:uppercase;letter-spacing:.06em}
 .imp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .imp-btn{background:var(--teal);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer}
 .imp-btn:hover{background:var(--teal2)}
-.imp-btn.gold{background:var(--gold)}
+.imp-btn.gold{background:var(--gold2);color:var(--dark)}
 .imp-btn.gold:hover{background:var(--gold2)}
 .imp-btn.ghost{background:var(--teal-l);color:var(--teal)}
 .imp-btn[disabled]{opacity:.45;cursor:default}
 .map-table{width:100%;border-collapse:collapse;font-size:12px}
-.map-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray2);padding:6px 8px;border-bottom:1px solid var(--gray3)}
+.map-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray2);padding:6px 8px;border-bottom:1px solid var(--gray3)}
 .map-table td{padding:6px 8px;border-bottom:1px solid var(--teal-xl);vertical-align:middle}
 .map-table select,.map-table input,.imp-card select,.imp-card input[type=text]{border:1.5px solid var(--gray3);border-radius:7px;padding:6px 8px;font-size:12px;width:100%;background:#fff}
 .req{color:var(--red);font-weight:800}
@@ -53,7 +53,7 @@
 .prev-table th{position:sticky;top:0;background:var(--teal);color:#fff;padding:6px 8px;text-align:left;white-space:nowrap}
 .prev-table td{padding:5px 8px;border-bottom:1px solid var(--teal-xl);white-space:nowrap}
 .prev-table tr.bad td{background:#FDECEC}
-.warn-box{background:var(--gold-l);border:1px solid #F0D9A8;color:#7A5410;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.5;margin-top:12px}
+.warn-box{background:var(--gold-l);border:1px solid #F0D9A8;color:#6B4A0E;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.5;margin-top:12px}
 .ok-box{background:#E6F4EC;border:1px solid #BFE3CC;color:var(--grn);border-radius:9px;padding:10px 12px;font-size:12px;margin-top:12px}
 .err-box{background:#FDECEC;border:1px solid #F4C4C4;color:var(--red);border-radius:9px;padding:10px 12px;font-size:12px;margin-top:12px}
 .progress{height:8px;background:var(--teal-l);border-radius:8px;overflow:hidden;margin-top:12px}
