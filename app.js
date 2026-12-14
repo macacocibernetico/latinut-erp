@@ -250,6 +250,15 @@ async function loadFromSheet() {
     window.SHEET_TITLE = meta.properties.title;
     const tabs = meta.sheets.map(s => s.properties.title);
     if (!tabs.includes(cfg.tab)) {
+      // buscar una pestaña cuyo encabezado sea el del ERP, aunque tenga otro nombre
+      const heads = await api(id + '/values:batchGet?' + tabs.map(t => 'ranges=' + rangeOf(t, '1:1')).join('&'));
+      const found = (heads.valueRanges || []).findIndex(v => {
+        const m = autoMap(((v.values || [])[0] || []).map(String));
+        return m.periodo != null && m.toneladas != null && m.exportador != null;
+      });
+      if (found >= 0) { saveCfg({...cfg, tab: tabs[found]}); return loadFromSheet(); }
+    }
+    if (!tabs.includes(cfg.tab)) {
       SHEET_STATE = 'missing-tab';
       SHEET_HEADER = HEADER;
       applyValues([HEADER]);
@@ -370,9 +379,15 @@ function renderUser() {
   const box = $('user-box');
   const who = SHEET_STATE === 'local' ? '📄 ' + (window.SHEET_TITLE || 'archivo local') : (SESSION ? SESSION.email : '');
   box.innerHTML = `<span class="user-email" title="${esc(who)}">${esc(who)}</span>
-    ${SHEET_STATE !== 'local' ? '<button class="icon-btn" title="Recargar datos" id="ub-reload">🔄</button><button class="icon-btn" title="Configuración" id="ub-cfg">⚙️</button>' : ''}
+    ${SHEET_STATE !== 'local' ? '<button class="icon-btn" title="Copiar link para compañeros (con la planilla ya configurada)" id="ub-share">🔗</button><button class="icon-btn" title="Recargar datos" id="ub-reload">🔄</button><button class="icon-btn" title="Configuración" id="ub-cfg">⚙️</button>' : ''}
     <button class="icon-btn" title="Salir" id="ub-out">⏏</button>`;
   if ($('ub-reload')) $('ub-reload').onclick = loadFromSheet;
+  if ($('ub-share')) $('ub-share').onclick = async () => {
+    const c = getCfg();
+    const link = location.origin + location.pathname + '?s=' + sheetIdFrom(c.sheetUrl) + '&t=' + encodeURIComponent(c.tab);
+    try { await navigator.clipboard.writeText(link); $('ub-share').textContent = '✓'; setTimeout(() => $('ub-share') && ($('ub-share').textContent = '🔗'), 1500); }
+    catch (e) { prompt('Copiá este link:', link); }
+  };
   if ($('ub-cfg')) $('ub-cfg').onclick = () => showGate('config');
   $('ub-out').onclick = () => { SHEET_STATE = 'none'; logout(); };
 }
@@ -589,6 +604,13 @@ function downloadTemplate() {
 // ── Arranque ─────────────────────────────────────────────────
 (function boot() {
   gateHTML();
+  // Link para compartir: ?s=<id o link de la planilla>&t=<pestaña> deja la config guardada
+  const q = new URLSearchParams(location.search);
+  if (q.get('s') && sheetIdFrom(q.get('s'))) {
+    const cur = getCfg();
+    saveCfg({...cur, sheetUrl: 'https://docs.google.com/spreadsheets/d/' + sheetIdFrom(q.get('s')) + '/edit', tab: q.get('t') || cur.tab});
+    history.replaceState(null, '', location.pathname);
+  }
   const cfg = getCfg();
   SESSION = loadSession();
   if (!cfg.clientId || !sheetIdFrom(cfg.sheetUrl)) return showGate('config');
