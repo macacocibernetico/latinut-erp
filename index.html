@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latinut — ERP Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<style>
+:root{
+  --teal:#0D4A4A;--teal2:#1A7A7A;--teal3:#2AAEAE;--teal-l:#E0F4F4;--teal-xl:#F2FAFA;
+  --gold:#C8922A;--gold2:#E0A830;--gold-l:#FDF6E3;
+  --dark:#072F2F;--gray:#5E7070;--gray2:#8FA5A5;--gray3:#D4E8E8;
+  --white:#FFFFFF;--bg:#F0F7F7;--bg2:#E4F0F0;
+  --red:#D94040;--grn:#2E8B57;--blue:#1E6FA5;
+  --r:14px;--r2:10px;
+  --shadow:0 2px 16px rgba(13,74,74,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;color:var(--dark);display:flex;flex-direction:column}
+.topbar{background:var(--teal);height:62px;display:flex;align-items:center;padding:0 24px;gap:20px;box-shadow:0 2px 12px rgba(0,0,0,.25);flex-shrink:0;z-index:100}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-sep{width:1px;height:30px;background:rgba(255,255,255,.25)}
+.brand-title{font-size:16px;font-weight:800;color:#fff;letter-spacing:.5px}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.55);letter-spacing:.08em;text-transform:uppercase}
+.topbar-kpis{display:flex;gap:0;margin-left:auto}
+.tkpi{padding:0 18px;text-align:center;border-left:1px solid rgba(255,255,255,.15)}
+.tkpi-val{font-size:17px;font-weight:800;color:var(--gold2);line-height:1}
+.tkpi-lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.topbar-actions{display:flex;gap:8px;margin-left:16px}
+.tab-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tab-btn:hover,.tab-btn.active{background:var(--gold);border-color:var(--gold);color:#fff}
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:270px;background:var(--white);border-right:1px solid var(--gray3);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--gray3)}
+.sidebar-header{background:var(--teal);padding:12px 14px;color:white}
+.sidebar-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.sidebar-body{padding:12px;display:flex;flex-direction:column;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:10px;font-weight:700;color:var(--teal2);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.fl-clear{font-size:9px;color:var(--gold);cursor:pointer;font-weight:600}
+.fl-clear:hover{text-decoration:underline}
+.fsearch{position:relative}
+.fsearch input{width:100%;background:var(--teal-xl);border:1.5px solid var(--gray3);border-radius:8px;padding:7px 10px 7px 28px;font-size:12px;color:var(--dark);outline:none;transition:border .15s}
+.fsearch input:focus{border-color:var(--teal3)}
+.fsearch .si{position:absolute;left:9px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;line-height:1;opacity:.5;pointer-events:none}
+.fsel{width:100%;background:var(--teal-xl);border:1.5px solid var(--gray3);border-radius:8px;color:var(--dark);font-size:12px;padding:4px 8px;outline:none;cursor:pointer;transition:border .15s}
+.fsel:focus{border-color:var(--teal3)}
+.fsel option{padding:4px 8px;background:#fff}
+.check-row{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;transition:background .1s}
+.check-row:hover{background:var(--teal-xl)}
+.check-row input{accent-color:var(--teal2);cursor:pointer;flex-shrink:0}
+.check-row label{font-size:11px;color:var(--gray);cursor:pointer;flex:1}
+.check-row .cnt{font-size:9px;color:var(--gray2);font-weight:700;background:var(--teal-xl);padding:1px 5px;border-radius:10px}
+.chk-group{display:flex;flex-direction:column;gap:1px;max-height:90px;overflow-y:auto}
+.chk-group-tall{display:flex;flex-direction:column;gap:1px;max-height:140px;overflow-y:auto}
+.chk-group::-webkit-scrollbar,.chk-group-tall::-webkit-scrollbar{width:3px}
+.chk-group::-webkit-scrollbar-thumb,.chk-group-tall::-webkit-scrollbar-thumb{background:var(--gray3)}
+.divider{height:1px;background:var(--gray3)}
+.btn-run{background:var(--teal);color:white;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:.3px}
+.btn-run:hover{background:var(--teal2);transform:translateY(-1px)}
+.btn-clear-all{background:transparent;color:var(--gray);border:1px solid var(--gray3);border-radius:10px;padding:7px;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-clear-all:hover{border-color:var(--gray2);color:var(--dark)}
+.btn-export{background:var(--grn);color:white;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:.3px}
+.btn-export:hover{background:#25764A;transform:translateY(-1px)}
+.btn-export:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-export-sm{padding:6px 12px;font-size:11px;border-radius:8px}
+.quick-wrap{display:flex;flex-wrap:wrap;gap:5px}
+.qb{background:var(--teal-xl);border:1px solid var(--gray3);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--teal2);cursor:pointer;transition:all .15s}
+.qb:hover{background:var(--teal-l);border-color:var(--teal3);color:var(--teal)}
+.search-list-wrap{position:relative}
+.search-list-input{width:100%;background:var(--teal-xl);border:1.5px solid var(--gray3);border-radius:8px;padding:6px 10px 6px 28px;font-size:12px;color:var(--dark);outline:none;transition:border .15s}
+.search-list-input:focus{border-color:var(--teal3)}
+.search-list-icon{position:absolute;left:9px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;line-height:1;opacity:.5;pointer-events:none}
+.search-list-items{max-height:110px;overflow-y:auto;background:var(--teal-xl);border:1.5px solid var(--gray3);border-radius:8px;margin-top:3px}
+.search-list-items::-webkit-scrollbar{width:3px}
+.search-list-items::-webkit-scrollbar-thumb{background:var(--gray3)}
+.sl-item{display:flex;align-items:center;gap:7px;padding:4px 8px;cursor:pointer;transition:background .1s}
+.sl-item:hover{background:var(--teal-l)}
+.sl-item input{accent-color:var(--teal2);flex-shrink:0}
+.sl-item label{font-size:11px;color:var(--dark);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.selected-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-height:60px;overflow-y:auto}
+.stag{background:var(--teal);color:white;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer}
+.stag:hover{background:var(--teal2)}
+.stag-x{font-size:10px;opacity:.7}
+.main{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--gray3);border-radius:3px}
+.tab-content{display:none}
+.tab-content.active{display:flex;flex-direction:column;gap:14px}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:var(--white);border-radius:var(--r);padding:14px;border:1px solid var(--gray3);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;transition:border .2s,transform .2s}
+.kpi:hover{border-color:var(--teal3);transform:translateY(-2px)}
+.kpi-icon{font-size:20px;margin-bottom:3px}
+.kpi-lbl{font-size:9px;font-weight:700;color:var(--gray2);text-transform:uppercase;letter-spacing:.08em}
+.kpi-val{font-size:22px;font-weight:900;color:var(--teal);line-height:1}
+.kpi-val.gold{color:var(--gold)}
+.kpi-val.grn{color:var(--grn)}
+.kpi-sub{font-size:10px;color:var(--gray2)}
+.kpi-bar{height:3px;background:var(--gray3);border-radius:2px;margin-top:5px;overflow:hidden}
+.kpi-bar-fill{height:100%;background:var(--teal3);border-radius:2px;transition:width .6s}
+.charts-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.charts-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.charts-65-35{display:grid;grid-template-columns:65fr 35fr;gap:12px}
+.charts-35-65{display:grid;grid-template-columns:35fr 65fr;gap:12px}
+.chart-card{background:var(--white);border-radius:var(--r);padding:16px;border:1px solid var(--gray3);box-shadow:var(--shadow)}
+.chart-card.wide{grid-column:span 2}
+.chart-card.full{grid-column:1/-1}
+.ch-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ch-title{font-size:13px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:6px}
+.ch-sub{font-size:10px;color:var(--gray2)}
+.chart-wrap{position:relative}
+.table-card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray3);box-shadow:var(--shadow);overflow:hidden}
+.table-toolbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray3);background:var(--teal-xl)}
+.table-title{font-size:13px;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:8px}
+.table-meta{font-size:11px;color:var(--gray2)}
+.tbl-scroll{overflow-x:auto;overflow-y:auto;max-height:calc(100vh - 260px)}
+.tbl-scroll::-webkit-scrollbar{height:4px;width:4px}
+.tbl-scroll::-webkit-scrollbar-thumb{background:var(--gray3)}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:800px}
+th{padding:9px 12px;text-align:left;font-size:9px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.07em;background:var(--teal-xl);border-bottom:2px solid var(--gray3);cursor:pointer;white-space:nowrap;user-select:none;position:sticky;top:0}
+th:hover{background:var(--teal-l);color:var(--teal2)}
+th.sorted-asc::after{content:' ↑'}
+th.sorted-desc::after{content:' ↓'}
+td{padding:8px 12px;border-bottom:1px solid var(--gray3);color:var(--gray);vertical-align:middle}
+tr:hover td{background:var(--teal-xl);color:var(--dark)}
+td.num{font-weight:700;color:var(--dark);text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+td.exp{font-weight:600;color:var(--teal);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.imp{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rank-card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray3);box-shadow:var(--shadow);overflow:hidden}
+.rank-header{background:var(--teal);padding:11px 14px;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rank-list{overflow-y:auto;max-height:320px}
+.rank-list::-webkit-scrollbar{width:3px}
+.rank-list::-webkit-scrollbar-thumb{background:var(--gray3)}
+.rank-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--gray3);transition:background .1s;cursor:pointer}
+.rank-item:hover{background:var(--teal-xl)}
+.rank-num{width:20px;height:20px;border-radius:50%;background:var(--teal);color:white;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-num.gold{background:var(--gold)}
+.rank-num.silver{background:#9DAEC0}
+.rank-num.bronze{background:#C8860A}
+.rank-name{flex:1;font-size:11px;font-weight:600;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-val{font-size:11px;font-weight:800;color:var(--teal)}
+.rank-bar-wrap{flex:1;height:4px;background:var(--gray3);border-radius:2px;overflow:hidden;min-width:30px}
+.rank-bar-fill{height:100%;background:var(--teal3);border-radius:2px}
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.dest-card{background:var(--white);border-radius:var(--r2);border:1px solid var(--gray3);padding:10px;display:flex;align-items:center;gap:9px;transition:all .15s;cursor:pointer}
+.dest-card:hover{border-color:var(--teal3);background:var(--teal-xl);transform:translateY(-1px)}
+.dest-flag{font-size:22px;flex-shrink:0}
+.dest-info{flex:1;overflow:hidden}
+.dest-name{font-size:11px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dest-tn{font-size:10px;color:var(--teal2);font-weight:600}
+.dest-bar{height:3px;background:var(--gray3);border-radius:2px;margin-top:3px;overflow:hidden}
+.dest-bar-fill{height:100%;background:var(--gold);border-radius:2px}
+.cal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cal-card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray3);box-shadow:var(--shadow);overflow:hidden}
+.cal-header{background:var(--teal);padding:11px 14px;color:white;font-size:12px;font-weight:700}
+.cal-table{width:100%;border-collapse:collapse;font-size:11px}
+.cal-table th{padding:8px 12px;background:var(--teal-xl);border-bottom:2px solid var(--gray3);font-size:9px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;text-align:right}
+.cal-table th:first-child{text-align:left}
+.cal-table td{padding:7px 12px;border-bottom:1px solid var(--gray3);color:var(--gray);text-align:right}
+.cal-table td:first-child{font-weight:700;color:var(--dark);text-align:left}
+.cal-table tr:hover td{background:var(--teal-xl)}
+.cal-bar-cell{padding:7px 12px;border-bottom:1px solid var(--gray3)}
+.cal-bar-inner{height:6px;background:var(--teal3);border-radius:3px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:150}
+.overlay.show{display:block}
+.detail-panel{position:fixed;right:-500px;top:0;bottom:0;width:460px;background:white;box-shadow:-4px 0 30px rgba(0,0,0,.15);z-index:200;transition:right .3s;display:flex;flex-direction:column;overflow:hidden}
+.detail-panel.open{right:0}
+.dp-header{background:var(--teal);padding:18px 20px;color:white;display:flex;align-items:flex-start;justify-content:space-between}
+.dp-title{font-size:15px;font-weight:800;line-height:1.3}
+.dp-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:3px}
+.dp-close{background:rgba(255,255,255,.15);border:none;color:white;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:700;flex-shrink:0;margin-left:12px}
+.dp-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.dp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dp-kpi{background:var(--teal-xl);border-radius:10px;padding:12px;text-align:center}
+.dp-kpi-val{font-size:18px;font-weight:900;color:var(--teal)}
+.dp-kpi-lbl{font-size:9px;color:var(--gray2);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.dp-section-title{font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--gray3)}
+.dp-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--teal-xl);font-size:12px}
+.dp-row-key{color:var(--gray)}
+.dp-row-val{font-weight:700;color:var(--dark)}
+.no-results{text-align:center;padding:60px 20px;color:var(--gray2)}
+.no-results-icon{font-size:48px;margin-bottom:12px}
+.filter-active-badge{background:var(--gold);color:white;border-radius:20px;padding:1px 8px;font-size:9px;font-weight:700;margin-left:6px}
+</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div>
+      <div class="brand-title">🥜 LATINUT</div>
+      <div class="brand-sub" id="brand-sub">ERP Intelligence</div>
+    </div>
+    <div class="brand-sep"></div>
+  </div>
+  <div class="topbar-kpis">
+    <div class="tkpi"><div class="tkpi-val" id="tk-ops">—</div><div class="tkpi-lbl">Operaciones</div></div>
+    <div class="tkpi"><div class="tkpi-val" id="tk-tn">—</div><div class="tkpi-lbl">Miles Tn</div></div>
+    <div class="tkpi"><div class="tkpi-val" id="tk-fcl">—</div><div class="tkpi-lbl">FCLs</div></div>
+    <div class="tkpi"><div class="tkpi-val" id="tk-fob">—</div><div class="tkpi-lbl">FOB MM$</div></div>
+    <div class="tkpi"><div class="tkpi-val" id="tk-exp">—</div><div class="tkpi-lbl">Exporters</div></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="tab-btn active" data-tab="dashboard" onclick="setTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="tabla" onclick="setTab('tabla')">📋 Tabla</button>
+    <button class="tab-btn" data-tab="ranking" onclick="setTab('ranking')">🏆 Ranking</button>
+    <button class="tab-btn" data-tab="destinos" onclick="setTab('destinos')">🌍 Destinos</button>
+    <button class="tab-btn" data-tab="calibres" onclick="setTab('calibres')">📐 Calibres</button>
+    <button class="tab-btn" data-tab="importar" onclick="setTab('importar')">⬆️ Importar</button>
+    <div class="user-box" id="user-box"></div>
+  </div>
+</div>
+
+<div class="app-body">
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">⚙️ Filtros de Consulta</div>
+  </div>
+  <div class="sidebar-body">
+
+    <!-- Quick Filters -->
+    <div class="fg">
+      <div class="fl">Acceso rápido</div>
+      <div class="quick-wrap">
+        <span id="quick-years" style="display:contents"></span>
+        <span class="qb" onclick="quickFilter('type','RAW')">RAW</span>
+        <span class="qb" onclick="quickFilter('type','BLANCHED')">Blanched</span>
+        <span class="qb" onclick="quickFilter('type','OIL')">Aceite</span>
+        <span class="qb" onclick="quickFilter('dst','NETHERLANDS')">🇳🇱 NL</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Source DB -->
+    <div class="fg">
+      <div class="fl">Base de datos <span class="fl-clear" onclick="clearGroup('src')">limpiar</span></div>
+      <div class="chk-group" id="src-checks"></div>
+    </div>
+
+    <!-- Year -->
+    <div class="fg">
+      <div class="fl">Año <span class="fl-clear" onclick="clearGroup('year')">limpiar</span></div>
+      <div class="chk-group" id="year-checks"></div>
+    </div>
+
+    <!-- Month -->
+    <div class="fg">
+      <div class="fl">Mes <span class="fl-clear" onclick="clearGroup('month')">limpiar</span></div>
+      <div class="chk-group-tall" id="month-checks"></div>
+    </div>
+
+    <!-- Origin -->
+    <div class="fg">
+      <div class="fl">País origen <span class="fl-clear" onclick="clearGroup('ori')">limpiar</span></div>
+      <div class="chk-group" id="ori-checks"></div>
+    </div>
+
+    <!-- Product Type -->
+    <div class="fg">
+      <div class="fl">Tipo producto <span class="fl-clear" onclick="clearGroup('type')">limpiar</span></div>
+      <div class="chk-group-tall" id="type-checks"></div>
+    </div>
+
+    <!-- Size / Caliber -->
+    <div class="fg">
+      <div class="fl">Calibre / Tamaño <span class="fl-clear" onclick="clearGroup('size')">limpiar</span></div>
+      <div class="chk-group-tall" id="size-checks"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Destination -->
+    <div class="fg">
+      <div class="fl">País destino <span class="fl-clear" onclick="clearSearchList('dst')">limpiar</span></div>
+      <div class="search-list-wrap">
+        <span class="search-list-icon">🔍</span>
+        <input class="search-list-input" id="dst-search" placeholder="Buscar país..." oninput="filterSearchList('dst',this.value)">
+        <div class="search-list-items" id="dst-list"></div>
+      </div>
+      <div class="selected-tags" id="dst-tags"></div>
+    </div>
+
+    <!-- Exporter -->
+    <div class="fg">
+      <div class="fl">Exportador <span class="fl-clear" onclick="clearSearchList('exp')">limpiar</span></div>
+      <div class="search-list-wrap">
+        <span class="search-list-icon">🔍</span>
+        <input class="search-list-input" id="exp-search" placeholder="Buscar exportador..." oninput="filterSearchList('exp',this.value)">
+        <div class="search-list-items" id="exp-list"></div>
+      </div>
+      <div class="selected-tags" id="exp-tags"></div>
+    </div>
+
+    <!-- Importer -->
+    <div class="fg">
+      <div class="fl">Importador <span class="fl-clear" onclick="clearSearchList('imp')">limpiar</span></div>
+      <div class="search-list-wrap">
+        <span class="search-list-icon">🔍</span>
+        <input class="search-list-input" id="imp-search" placeholder="Buscar importador..." oninput="filterSearchList('imp',this.value)">
+        <div class="search-list-items" id="imp-list"></div>
+      </div>
+      <div class="selected-tags" id="imp-tags"></div>
+    </div>
+
+    <div class="divider"></div>
+    <button class="btn-run" onclick="runQuery()">▶ Consultar</button>
+    <button class="btn-export" onclick="exportExcel()">📥 Exportar a Excel</button>
+    <button class="btn-clear-all" onclick="clearAll();runQuery()">✕ Limpiar todos los filtros</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main-area">
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-icon">📦</div><div class="kpi-lbl">Operaciones</div><div class="kpi-val" id="k-ops">—</div><div class="kpi-sub" id="ks-ops"></div><div class="kpi-bar"><div class="kpi-bar-fill" id="kb-ops" style="width:100%"></div></div></div>
+      <div class="kpi"><div class="kpi-icon">⚖️</div><div class="kpi-lbl">Toneladas</div><div class="kpi-val gold" id="k-tn">—</div><div class="kpi-sub" id="ks-tn"></div><div class="kpi-bar"><div class="kpi-bar-fill" id="kb-tn" style="width:100%"></div></div></div>
+      <div class="kpi"><div class="kpi-icon">🚢</div><div class="kpi-lbl">FCLs 40'</div><div class="kpi-val" id="k-fcl">—</div><div class="kpi-sub" id="ks-fcl"></div><div class="kpi-bar"><div class="kpi-bar-fill" id="kb-fcl" style="width:100%"></div></div></div>
+      <div class="kpi"><div class="kpi-icon">💰</div><div class="kpi-lbl">FOB Total USD</div><div class="kpi-val grn" id="k-fob">—</div><div class="kpi-sub" id="ks-fob"></div><div class="kpi-bar"><div class="kpi-bar-fill" id="kb-fob" style="width:100%"></div></div></div>
+      <div class="kpi"><div class="kpi-icon">🏭</div><div class="kpi-lbl">Exportadores</div><div class="kpi-val" id="k-exp">—</div><div class="kpi-sub" id="ks-exp"></div><div class="kpi-bar"><div class="kpi-bar-fill" id="kb-exp" style="width:100%"></div></div></div>
+    </div>
+
+    <div class="charts-65-35">
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">📈 Volumen mensual (Tn)</div><div class="ch-sub" id="ch-trend-sub"></div></div>
+        <div class="chart-wrap" style="height:220px"><canvas id="ch-trend"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">🥜 Por tipo</div><div class="ch-sub">Distribución Tn</div></div>
+        <div class="chart-wrap" style="height:220px"><canvas id="ch-type"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-35-65">
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">🌍 Por origen</div><div class="ch-sub">ARG / BRA / PAR / URU</div></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="ch-ori"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">📐 Top Calibres</div><div class="ch-sub">Toneladas por tamaño</div></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="ch-size"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-2">
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">🏭 Top 10 Exportadores</div><div class="ch-sub">por Toneladas</div></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="ch-exp"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">🏪 Top 10 Importadores</div><div class="ch-sub">por Toneladas</div></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="ch-imp"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-2">
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">🌐 Top 15 Destinos</div><div class="ch-sub">Toneladas exportadas</div></div>
+        <div class="chart-wrap" style="height:260px"><canvas id="ch-dst"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">💵 Tendencia FOB USD</div><div class="ch-sub">Por mes</div></div>
+        <div class="chart-wrap" style="height:260px"><canvas id="ch-fob"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="tab-content" id="tab-tabla">
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="table-title">📋 Detalle de operaciones</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="table-meta" id="tbl-meta">—</div>
+          <button class="btn-export btn-export-sm" onclick="exportExcel()">📥 Excel</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table id="main-table">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">Período</th>
+              <th onclick="sortTable(1)">Origen</th>
+              <th onclick="sortTable(2)">Exportador</th>
+              <th onclick="sortTable(3)">Importador</th>
+              <th onclick="sortTable(4)">Destino</th>
+              <th onclick="sortTable(5)">Tipo</th>
+              <th onclick="sortTable(6)">Calibre</th>
+              <th class="num" onclick="sortTable(7)">Tn</th>
+              <th class="num" onclick="sortTable(8)">FCLs</th>
+              <th class="num" onclick="sortTable(9)">FOB USD</th>
+              <th onclick="sortTable(10)">DB</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="text-align:center;color:var(--gray2);font-size:11px" id="tbl-pager"></div>
+  </div>
+
+  <!-- RANKING -->
+  <div class="tab-content" id="tab-ranking">
+    <div class="rank-grid">
+      <div class="rank-card">
+        <div class="rank-header">🏭 Top Exportadores (Tn)</div>
+        <div class="rank-list" id="rnk-exp"></div>
+      </div>
+      <div class="rank-card">
+        <div class="rank-header">🏪 Top Importadores (Tn)</div>
+        <div class="rank-list" id="rnk-imp"></div>
+      </div>
+      <div class="rank-card">
+        <div class="rank-header">🌍 Top Países Destino (Tn)</div>
+        <div class="rank-list" id="rnk-dst"></div>
+      </div>
+      <div class="rank-card">
+        <div class="rank-header">🌱 Por País Origen (Tn)</div>
+        <div class="rank-list" id="rnk-ori"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESTINOS -->
+  <div class="tab-content" id="tab-destinos">
+    <div class="chart-card">
+      <div class="ch-header"><div class="ch-title">🌍 Volumen por país de destino</div></div>
+      <div class="chart-wrap" style="height:280px"><canvas id="ch-dest-bar"></canvas></div>
+    </div>
+    <div class="dest-grid" id="dest-cards"></div>
+  </div>
+
+  <!-- CALIBRES -->
+  <div class="tab-content" id="tab-calibres">
+    <div class="charts-2">
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">📐 Calibres — Toneladas</div></div>
+        <div class="chart-wrap" style="height:280px"><canvas id="ch-cal-tn"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="ch-header"><div class="ch-title">📦 Calibres — FCLs</div></div>
+        <div class="chart-wrap" style="height:280px"><canvas id="ch-cal-fcl"></canvas></div>
+      </div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-card">
+        <div class="cal-header">📊 Tabla detallada por calibre</div>
+        <div style="overflow-y:auto;max-height:360px">
+          <table class="cal-table" id="cal-detail-table">
+            <thead><tr><th>Calibre</th><th>Tn</th><th>FCLs</th><th>Ops</th><th>% Tn</th></tr></thead>
+            <tbody id="cal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cal-card">
+        <div class="cal-header">🥜 Tipo × Calibre (Tn)</div>
+        <div style="overflow-y:auto;max-height:360px">
+          <table class="cal-table" id="cal-cross-table">
+            <thead id="cal-cross-head"></thead>
+            <tbody id="cal-cross-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORTAR -->
+  <div class="tab-content" id="tab-importar"></div>
+
+</div><!-- /main -->
+</div><!-- /app-body -->
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-header">
+    <div>
+      <div class="dp-title" id="dp-title"></div>
+      <div class="dp-sub" id="dp-sub"></div>
+    </div>
+    <button class="dp-close" onclick="closePanel()">✕ Cerrar</button>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+</div>
+
+<script>
+let PERIODS=[], ORIS=[], DSTS=[], EXPS=[], IMPS=[];
+let TYPES=[], SIZES=[], SRCS=[], ROWS=[], COSECHAS=[];
+function setData(D){PERIODS=D.periods;ORIS=D.oris;DSTS=D.dsts;EXPS=D.exps;IMPS=D.imps;TYPES=D.types;SIZES=D.sizes;SRCS=D.srcs;ROWS=D.rows;COSECHAS=D.cosechas||[];}
+// row: [period_i, ori_i, dst_i, exp_i, imp_i, type_i, size_i, src_i, wt*10, fob, fcl*10, cosecha_i]
+
+const TEAL_PAL=['#0D4A4A','#1A7A7A','#2AAEAE','#3DD0D0','#5CE8E8','#7FEFEF','#A5F5F5','#C8FAFA'];
+const GOLD_PAL=['#C8922A','#D4A040','#E0B055','#ECCB75','#F5DE9A','#FAE8B5'];
+const MIXED=['#0D4A4A','#C8922A','#2AAEAE','#D4A040','#3DD0D0','#E0B055','#5CE8E8','#F5DE9A','#1A7A7A','#ECCB75','#A5F5F5','#FAE8B5'];
+const TYPE_COLORS={'BLANCHED':'#0D4A4A','RAW':'#1A7A7A','SPLIT BL':'#2AAEAE','SPLIT':'#3DD0D0','OIL':'#C8922A','PASTE':'#D4A040','FLOUR':'#E0B055','ROASTED':'#E8C06A','FRIED':'#F5DE9A','INSHELL':'#8FA5A5','OILCAKE':'#5E7070','OTHER':'#9DAEC0'};
+const TYPE_ICONS={'RAW':'🥜','BLANCHED':'✨','SPLIT BL':'✂️','SPLIT':'✂️','OIL':'🫙','PASTE':'🧈','FLOUR':'🌾','ROASTED':'🔥','FRIED':'🍳','INSHELL':'🐚','OILCAKE':'📦','OTHER':'📦'};
+const FLAGS={"NETHERLANDS": "\ud83c\uddf3\ud83c\uddf1", "UNITED KINGDOM": "\ud83c\uddec\ud83c\udde7", "CHINA": "\ud83c\udde8\ud83c\uddf3", "UNITED STATES": "\ud83c\uddfa\ud83c\uddf8", "SPAIN": "\ud83c\uddea\ud83c\uddf8", "POLAND": "\ud83c\uddf5\ud83c\uddf1", "AUSTRALIA": "\ud83c\udde6\ud83c\uddfa", "GERMANY": "\ud83c\udde9\ud83c\uddea", "ITALY": "\ud83c\uddee\ud83c\uddf9", "GREECE": "\ud83c\uddec\ud83c\uddf7", "FRANCE": "\ud83c\uddeb\ud83c\uddf7", "LITHUANIA": "\ud83c\uddf1\ud83c\uddf9", "ALGERIA": "\ud83c\udde9\ud83c\uddff", "RUSSIA": "\ud83c\uddf7\ud83c\uddfa", "RUSSIAN FEDERATION": "\ud83c\uddf7\ud83c\uddfa", "GERMANY, FEDERAL REPUBLIC": "\ud83c\udde9\ud83c\uddea", "COLOMBIA": "\ud83c\udde8\ud83c\uddf4", "MEXICO": "\ud83c\uddf2\ud83c\uddfd", "CANADA": "\ud83c\udde8\ud83c\udde6", "TURKEY": "\ud83c\uddf9\ud83c\uddf7", "INDIA": "\ud83c\uddee\ud83c\uddf3", "UKRAINE": "\ud83c\uddfa\ud83c\udde6", "ROMANIA": "\ud83c\uddf7\ud83c\uddf4", "CZECHIA": "\ud83c\udde8\ud83c\uddff", "BELGIUM": "\ud83c\udde7\ud83c\uddea", "PORTUGAL": "\ud83c\uddf5\ud83c\uddf9", "ARGENTINA": "\ud83c\udde6\ud83c\uddf7", "BRAZIL": "\ud83c\udde7\ud83c\uddf7", "URUGUAY": "\ud83c\uddfa\ud83c\uddfe", "CHILE": "\ud83c\udde8\ud83c\uddf1", "PANAMA": "\ud83c\uddf5\ud83c\udde6", "ISRAEL": "\ud83c\uddee\ud83c\uddf1", "MALAYSIA": "\ud83c\uddf2\ud83c\uddfe", "JAPAN": "\ud83c\uddef\ud83c\uddf5", "SOUTH AFRICA": "\ud83c\uddff\ud83c\udde6", "EGYPT": "\ud83c\uddea\ud83c\uddec", "SOUTH KOREA": "\ud83c\uddf0\ud83c\uddf7", "VIETNAM": "\ud83c\uddfb\ud83c\uddf3", "INDONESIA": "\ud83c\uddee\ud83c\udde9", "THAILAND": "\ud83c\uddf9\ud83c\udded", "MOROCCO": "\ud83c\uddf2\ud83c\udde6", "BULGARIA": "\ud83c\udde7\ud83c\uddec", "SLOVAKIA": "\ud83c\uddf8\ud83c\uddf0", "NORWAY": "\ud83c\uddf3\ud83c\uddf4", "FINLAND": "\ud83c\uddeb\ud83c\uddee", "CYPRUS": "\ud83c\udde8\ud83c\uddfe", "CROATIA": "\ud83c\udded\ud83c\uddf7", "REPUBLIC OF SERBIA": "\ud83c\uddf7\ud83c\uddf8", "PARAGUAY": "\ud83c\uddf5\ud83c\uddfe", "SWEDEN": "\ud83c\uddf8\ud83c\uddea", "IRELAND": "\ud83c\uddee\ud83c\uddea", "AUSTRIA": "\ud83c\udde6\ud83c\uddf9", "SWITZERLAND": "\ud83c\udde8\ud83c\udded", "DENMARK": "\ud83c\udde9\ud83c\uddf0", "HUNGARY": "\ud83c\udded\ud83c\uddfa", "KUWAIT": "\ud83c\uddf0\ud83c\uddfc", "BELARUS": "\ud83c\udde7\ud83c\uddfe", "KENYA": "\ud83c\uddf0\ud83c\uddea", "TAIWAN": "\ud83c\uddf9\ud83c\uddfc"};
+
+function flag(c){return FLAGS[c]||'🏳️'}
+
+let filteredRows=[];
+let lastSort={col:-1,asc:false};
+let currentTab='dashboard';
+let charts={};
+let tblPage=0; const TBL_PAGE_SIZE=500;
+
+// ── SEARCH LIST STATE ─────────────────────────────────────
+const searchSel={dst:new Set(),exp:new Set(),imp:new Set()};
+
+function initSearchList(key, items){
+  const listEl=document.getElementById(key+'-list');
+  const topItems=items.slice(0,50);
+  renderSearchItems(key, topItems);
+}
+function renderSearchItems(key, items){
+  const listEl=document.getElementById(key+'-list');
+  const arr=key==='dst'?DSTS:key==='exp'?EXPS:IMPS;
+  listEl.innerHTML='';
+  items.forEach(idx=>{
+    const name=typeof idx==='number'?arr[idx]:idx;
+    const realIdx=typeof idx==='number'?idx:arr.indexOf(name);
+    const d=document.createElement('div');
+    d.className='sl-item';
+    const chk=searchSel[key].has(realIdx)?'checked':'';
+    d.innerHTML=`<input type="checkbox" id="sl-${key}-${realIdx}" ${chk} onchange="toggleSL('${key}',${realIdx},this.checked)"><label for="sl-${key}-${realIdx}">${name||'(vacío)'}</label>`;
+    listEl.appendChild(d);
+  });
+}
+function filterSearchList(key, q){
+  const arr=key==='dst'?DSTS:key==='exp'?EXPS:IMPS;
+  const ql=q.toLowerCase().trim();
+  let items;
+  if(!ql){items=Array.from({length:Math.min(50,arr.length)},(_,i)=>i);}
+  else{
+    items=[];
+    for(let i=0;i<arr.length;i++){if(arr[i].toLowerCase().includes(ql))items.push(i);if(items.length>=50)break;}
+  }
+  renderSearchItems(key,items);
+}
+function toggleSL(key,idx,checked){
+  if(checked)searchSel[key].add(idx);
+  else searchSel[key].delete(idx);
+  renderTags(key);
+}
+function renderTags(key){
+  const arr=key==='dst'?DSTS:key==='exp'?EXPS:IMPS;
+  const wrap=document.getElementById(key+'-tags');
+  wrap.innerHTML='';
+  searchSel[key].forEach(idx=>{
+    const name=arr[idx]||'?';
+    const t=document.createElement('div');
+    t.className='stag';
+    t.innerHTML=`${name}<span class="stag-x" onclick="toggleSL('${key}',${idx},false);document.getElementById('sl-${key}-${idx}')&&(document.getElementById('sl-${key}-${idx}').checked=false);renderTags('${key}')">✕</span>`;
+    wrap.appendChild(t);
+  });
+}
+function clearSearchList(key){
+  searchSel[key].clear();
+  renderTags(key);
+  document.getElementById(key+'-search').value='';
+  filterSearchList(key,'');
+}
+
+// ── CHECKBOX GROUP HELPERS ────────────────────────────────
+function getChecked(id){
+  const s=new Set();
+  document.querySelectorAll(`#${id} input[type=checkbox]:checked`).forEach(el=>s.add(parseInt(el.value)));
+  return s;
+}
+function clearGroup(group){
+  const mapId={src:'src-checks',year:'year-checks',month:'month-checks',ori:'ori-checks',type:'type-checks',size:'size-checks'};
+  document.querySelectorAll(`#${mapId[group]} input[type=checkbox]`).forEach(el=>el.checked=false);
+}
+function clearAll(){
+  ['src','year','month','ori','type','size'].forEach(g=>clearGroup(g));
+  ['dst','exp','imp'].forEach(k=>clearSearchList(k));
+}
+
+// ── QUICK FILTER ──────────────────────────────────────────
+function quickFilter(type, val){
+  clearAll();
+  if(type==='year'){
+    document.querySelectorAll('#year-checks input').forEach(el=>{if(el.dataset.year===val)el.checked=true;});
+  } else if(type==='type'){
+    const idx=TYPES.indexOf(val);
+    if(idx>=0){const el=document.getElementById('tc-'+idx);if(el)el.checked=true;}
+  } else if(type==='dst'){
+    const idx=DSTS.indexOf(val);
+    if(idx>=0){searchSel.dst.add(idx);renderTags('dst');renderSearchItems('dst',Array.from({length:Math.min(50,DSTS.length)},(_,i)=>i));}
+  }
+  runQuery();
+}
+
+// ── FORMATTING ────────────────────────────────────────────
+function fmtTn(v){
+  if(v>=1000)return (v/1000).toFixed(1)+'K';
+  return v.toFixed(1);
+}
+function fmtNum(v){return v.toLocaleString('es-AR');}
+function fmtFob(v){
+  if(v>=1e9)return '$'+(v/1e9).toFixed(2)+'B';
+  if(v>=1e6)return '$'+(v/1e6).toFixed(1)+'M';
+  return '$'+fmtNum(Math.round(v));
+}
+
+// ── FILTER & QUERY ────────────────────────────────────────
+function runQuery(){
+  const selSrcs=getChecked('src-checks');
+  const selYears=new Set();
+  document.querySelectorAll('#year-checks input:checked').forEach(el=>selYears.add(el.dataset.year));
+  const selMonths=new Set();
+  document.querySelectorAll('#month-checks input:checked').forEach(el=>selMonths.add(el.dataset.month));
+  const selOris=getChecked('ori-checks');
+  const selTypes=getChecked('type-checks');
+  const selSizes=getChecked('size-checks');
+  const selDsts=searchSel.dst;
+  const selExps=searchSel.exp;
+  const selImps=searchSel.imp;
+
+  filteredRows=ROWS.filter(r=>{
+    if(selSrcs.size&&!selSrcs.has(r[7]))return false;
+    if(selYears.size&&!selYears.has(PERIODS[r[0]].substring(0,4)))return false;
+    if(selMonths.size&&!selMonths.has(PERIODS[r[0]].substring(5,7)))return false;
+    if(selOris.size&&!selOris.has(r[1]))return false;
+    if(selDsts.size&&!selDsts.has(r[2]))return false;
+    if(selExps.size&&!selExps.has(r[3]))return false;
+    if(selImps.size&&!selImps.has(r[4]))return false;
+    if(selTypes.size&&!selTypes.has(r[5]))return false;
+    if(selSizes.size&&!selSizes.has(r[6]))return false;
+    return true;
+  });
+  tblPage=0;
+  updateAll();
+}
+
+function updateAll(){
+  let totTn=0,totFcl=0,totFob=0;
+  const expSet=new Set();
+  filteredRows.forEach(r=>{totTn+=r[8]/10;totFcl+=r[10]/10;totFob+=r[9];expSet.add(r[3]);});
+  // Topbar
+  document.getElementById('tk-ops').textContent=fmtNum(filteredRows.length);
+  document.getElementById('tk-tn').textContent=(totTn/1000).toFixed(1)+'K';
+  document.getElementById('tk-fcl').textContent=fmtNum(Math.round(totFcl));
+  document.getElementById('tk-fob').textContent=fmtFob(totFob);
+  document.getElementById('tk-exp').textContent=expSet.size;
+  // KPIs
+  document.getElementById('k-ops').textContent=fmtNum(filteredRows.length);
+  document.getElementById('k-tn').textContent=fmtTn(totTn);
+  document.getElementById('k-fcl').textContent=fmtNum(Math.round(totFcl));
+  document.getElementById('k-fob').textContent=fmtFob(totFob);
+  document.getElementById('k-exp').textContent=expSet.size;
+  setTab(currentTab);
+}
+
+// ── CHART HELPERS ─────────────────────────────────────────
+function destroyChart(id){if(charts[id]){charts[id].destroy();charts[id]=null;}}
+function mkChart(id,cfg){destroyChart(id);charts[id]=new Chart(document.getElementById(id),cfg);}
+
+// ── DASHBOARD CHARTS ──────────────────────────────────────
+function renderDashboard(){
+  const byMonth={},byType={},byOri={},byExp={},byImp={},byDst={},byFob={},byFcl={};
+  filteredRows.forEach(r=>{
+    const m=PERIODS[r[0]],t=TYPES[r[5]],o=ORIS[r[1]],e=EXPS[r[3]],im=IMPS[r[4]],d=DSTS[r[2]];
+    const wt=r[8]/10,fob=r[9],fcl=r[10]/10;
+    byMonth[m]=(byMonth[m]||0)+wt;
+    byType[t]=(byType[t]||0)+wt;
+    byOri[o]=(byOri[o]||0)+wt;
+    byExp[e]=(byExp[e]||0)+wt;
+    byImp[im]=(byImp[im]||0)+wt;
+    byDst[d]=(byDst[d]||0)+wt;
+    byFob[m]=(byFob[m]||0)+fob;
+  });
+
+  // Trend
+  const months=Object.keys(byMonth).sort();
+  mkChart('ch-trend',{type:'bar',data:{labels:months,datasets:[{label:'Tn',data:months.map(m=>byMonth[m]||0),backgroundColor:'rgba(42,174,174,.75)',borderColor:'#2AAEAE',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:45}},y:{ticks:{callback:v=>fmtTn(v)}}}}});
+
+  // Type donut
+  const typeKeys=Object.keys(byType).sort((a,b)=>byType[b]-byType[a]);
+  mkChart('ch-type',{type:'doughnut',data:{labels:typeKeys,datasets:[{data:typeKeys.map(t=>byType[t]),backgroundColor:typeKeys.map(t=>TYPE_COLORS[t]||'#9DAEC0'),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}});
+
+  // Origin pie
+  const oriKeys=Object.keys(byOri).sort((a,b)=>byOri[b]-byOri[a]);
+  mkChart('ch-ori',{type:'doughnut',data:{labels:oriKeys,datasets:[{data:oriKeys.map(o=>byOri[o]),backgroundColor:['#0D4A4A','#C8922A','#2AAEAE','#E0B055'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}}}});
+
+  // Size/Caliber bar
+  const sizeMap={};
+  filteredRows.forEach(r=>{const s=SIZES[r[6]]||'ND';if(!s||s==='')return;sizeMap[s]=(sizeMap[s]||0)+r[8]/10;});
+  const sizeKeys=Object.keys(sizeMap).filter(s=>s&&s.length>0).sort((a,b)=>sizeMap[b]-sizeMap[a]).slice(0,12);
+  mkChart('ch-size',{type:'bar',data:{labels:sizeKeys,datasets:[{label:'Tn',data:sizeKeys.map(s=>sizeMap[s]),backgroundColor:sizeKeys.map((_,i)=>TEAL_PAL[i%8]),borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>fmtTn(v)}},y:{ticks:{font:{size:10}}}}}});
+
+  // Top exporters
+  const topExp=Object.entries(byExp).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkChart('ch-exp',{type:'bar',data:{labels:topExp.map(([n])=>n.length>25?n.slice(0,23)+'…':n),datasets:[{data:topExp.map(([,v])=>v),backgroundColor:'rgba(13,74,74,.8)',borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>fmtTn(v),font:{size:10}}},y:{ticks:{font:{size:10}}}}}});
+
+  // Top importers
+  const topImp=Object.entries(byImp).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkChart('ch-imp',{type:'bar',data:{labels:topImp.map(([n])=>n.length>25?n.slice(0,23)+'…':n),datasets:[{data:topImp.map(([,v])=>v),backgroundColor:'rgba(200,146,42,.8)',borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>fmtTn(v),font:{size:10}}},y:{ticks:{font:{size:10}}}}}});
+
+  // Top destinations bar
+  const topDst=Object.entries(byDst).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  mkChart('ch-dst',{type:'bar',data:{labels:topDst.map(([n])=>n.length>18?n.slice(0,16)+'…':n),datasets:[{data:topDst.map(([,v])=>v),backgroundColor:'rgba(42,174,174,.8)',borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>fmtTn(v)}},y:{ticks:{font:{size:10}}}}}});
+
+  // FOB trend
+  mkChart('ch-fob',{type:'line',data:{labels:months,datasets:[{label:'FOB USD',data:months.map(m=>byFob[m]||0),borderColor:'#C8922A',backgroundColor:'rgba(200,146,42,.15)',fill:true,tension:.4,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},maxRotation:45}},y:{ticks:{callback:v=>fmtFob(v)}}}}});
+}
+
+// ── TABLE ─────────────────────────────────────────────────
+function renderTable(rows, page){
+  const start=page*TBL_PAGE_SIZE, end=Math.min(start+TBL_PAGE_SIZE,rows.length);
+  const slice=rows.slice(start,end);
+  const tbody=document.getElementById('tbl-body');
+  tbody.innerHTML='';
+  const typeColors=TYPES.map(t=>({bg:TYPE_COLORS[t]+'33',fg:TYPE_COLORS[t]}));
+
+  slice.forEach(r=>{
+    const wt=(r[8]/10).toFixed(1),fcl=(r[10]/10).toFixed(1),fob=r[9];
+    const t=TYPES[r[5]],s=SIZES[r[6]]||'—',src=SRCS[r[7]];
+    const tc=typeColors[r[5]];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${PERIODS[r[0]]}</td>
+      <td>${flag(ORIS[r[1]])} ${ORIS[r[1]]}</td>
+      <td class="exp" title="${EXPS[r[3]]}">${EXPS[r[3]]||'—'}</td>
+      <td class="imp" title="${IMPS[r[4]]}">${IMPS[r[4]]||'—'}</td>
+      <td>${flag(DSTS[r[2]])} ${DSTS[r[2]]}</td>
+      <td><span class="pill" style="background:${tc.bg};color:${tc.fg}">${t}</span></td>
+      <td><b>${s}</b></td>
+      <td class="num">${wt}</td>
+      <td class="num">${fcl}</td>
+      <td class="num">${fob>0?fmtFob(fob):'—'}</td>
+      <td><span style="font-size:9px;color:var(--gray2)">${src}</span></td>`;
+    tr.addEventListener('click',()=>openDetail(r));
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('tbl-meta').textContent=`Mostrando ${start+1}–${end} de ${rows.length} registros`;
+
+  // Pager
+  const pager=document.getElementById('tbl-pager');
+  const totalPages=Math.ceil(rows.length/TBL_PAGE_SIZE);
+  if(totalPages<=1){pager.innerHTML='';return;}
+  let btns='';
+  for(let i=0;i<Math.min(totalPages,20);i++){
+    btns+=`<button onclick="goPage(${i})" style="margin:2px;padding:4px 10px;border-radius:6px;border:1px solid var(--gray3);background:${i===page?'var(--teal)':'transparent'};color:${i===page?'white':'var(--gray)'};cursor:pointer;font-size:11px">${i+1}</button>`;
+  }
+  pager.innerHTML=`<div style="margin-top:8px">${btns}</div>`;
+}
+function goPage(p){tblPage=p;renderTable(filteredRows,p);}
+
+// ── SORT TABLE ────────────────────────────────────────────
+function sortTable(col){
+  const asc=lastSort.col===col?!lastSort.asc:true;
+  lastSort={col,asc};
+  const getVal=(r)=>{
+    switch(col){
+      case 0:return PERIODS[r[0]];case 1:return ORIS[r[1]];case 2:return EXPS[r[3]];
+      case 3:return IMPS[r[4]];case 4:return DSTS[r[2]];case 5:return TYPES[r[5]];
+      case 6:return SIZES[r[6]]||'';case 7:return r[8];case 8:return r[10];case 9:return r[9];
+      case 10:return SRCS[r[7]];default:return '';
+    }
+  };
+  filteredRows.sort((a,b)=>{const va=getVal(a),vb=getVal(b);return asc?(va>vb?1:-1):(va<vb?1:-1);});
+  document.querySelectorAll('th').forEach((th,i)=>{th.className=th.className.replace(/sorted-(asc|desc)/g,'').trim();if(i===col)th.className+=' '+(asc?'sorted-asc':'sorted-desc');});
+  renderTable(filteredRows,0);tblPage=0;
+}
+
+// ── RANKINGS ──────────────────────────────────────────────
+function renderRankings(){
+  const byExp={},byImp={},byDst={},byOri={};
+  filteredRows.forEach(r=>{
+    const wt=r[8]/10;
+    byExp[r[3]]=(byExp[r[3]]||0)+wt;
+    byImp[r[4]]=(byImp[r[4]]||0)+wt;
+    byDst[r[2]]=(byDst[r[2]]||0)+wt;
+    byOri[r[1]]=(byOri[r[1]]||0)+wt;
+  });
+  function fillRank(elId,obj,labelFn,top=30){
+    const el=document.getElementById(elId);
+    const sorted=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,top);
+    const max=sorted[0]?sorted[0][1]:1;
+    el.innerHTML=sorted.map(([k,v],i)=>`
+      <div class="rank-item">
+        <div class="rank-num ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</div>
+        <div class="rank-name" title="${labelFn(k)}">${labelFn(k)}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar-fill" style="width:${(v/max*100).toFixed(0)}%"></div></div>
+        <div class="rank-val">${fmtTn(v)} Tn</div>
+      </div>`).join('');
+  }
+  fillRank('rnk-exp',byExp,k=>EXPS[k]||'?');
+  fillRank('rnk-imp',byImp,k=>IMPS[k]||'?');
+  fillRank('rnk-dst',byDst,k=>flag(DSTS[k])+' '+DSTS[k]);
+  fillRank('rnk-ori',byOri,k=>flag(ORIS[k])+' '+ORIS[k]);
+}
+
+// ── DESTINOS ──────────────────────────────────────────────
+function renderDestinos(){
+  const byDst={};let tot=0;
+  filteredRows.forEach(r=>{const wt=r[8]/10;tot+=wt;byDst[r[2]]=(byDst[r[2]]||0)+wt;});
+  const sorted=Object.entries(byDst).sort((a,b)=>b[1]-a[1]);
+  const top15=sorted.slice(0,15);
+  const max=top15[0]?top15[0][1]:1;
+  mkChart('ch-dest-bar',{type:'bar',data:{labels:top15.map(([k])=>DSTS[k]),datasets:[{data:top15.map(([,v])=>v),backgroundColor:top15.map((_,i)=>TEAL_PAL[i%8]),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmtTn(v)}},x:{ticks:{font:{size:10}}}}}});
+  const grid=document.getElementById('dest-cards');
+  grid.innerHTML='';
+  sorted.forEach(([k,wt])=>{
+    const pct=wt/tot*100, name=DSTS[k];
+    const d=document.createElement('div');d.className='dest-card';
+    d.innerHTML=`<div class="dest-flag">${flag(name)}</div><div class="dest-info"><div class="dest-name" title="${name}">${name}</div><div class="dest-tn">${fmtTn(wt)} Tn · ${pct.toFixed(1)}%</div><div class="dest-bar"><div class="dest-bar-fill" style="width:${(wt/max*100).toFixed(0)}%"></div></div></div>`;
+    d.addEventListener('click',()=>{clearAll();searchSel.dst.add(parseInt(k));renderTags('dst');runQuery();setTab('dashboard');});
+    grid.appendChild(d);
+  });
+}
+
+// ── CALIBRES ──────────────────────────────────────────────
+function renderCalibres(){
+  const bySize={},bySizeFcl={},bySizeOps={};
+  const crossMap={}; // size -> type -> tn
+  filteredRows.forEach(r=>{
+    const s=SIZES[r[6]]||'';
+    if(!s)return;
+    const wt=r[8]/10,fcl=r[10]/10,t=TYPES[r[5]];
+    bySize[s]=(bySize[s]||0)+wt;
+    bySizeFcl[s]=(bySizeFcl[s]||0)+fcl;
+    bySizeOps[s]=(bySizeOps[s]||0)+1;
+    if(!crossMap[s])crossMap[s]={};
+    crossMap[s][t]=(crossMap[s][t]||0)+wt;
+  });
+  const totTn=Object.values(bySize).reduce((a,b)=>a+b,0)||1;
+  const sorted=Object.entries(bySize).sort((a,b)=>b[1]-a[1]);
+  const top15=sorted.slice(0,15);
+
+  // Charts
+  mkChart('ch-cal-tn',{type:'bar',data:{labels:top15.map(([s])=>s||'ND'),datasets:[{data:top15.map(([,v])=>v),backgroundColor:top15.map((_,i)=>TEAL_PAL[i%8]),borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>fmtTn(v)}},y:{ticks:{font:{size:11}}}}}});
+  mkChart('ch-cal-fcl',{type:'bar',data:{labels:top15.map(([s])=>s||'ND'),datasets:[{data:top15.map(([s])=>bySizeFcl[s]||0),backgroundColor:top15.map((_,i)=>GOLD_PAL[i%6]),borderWidth:0}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:11}}}}}});
+
+  // Detail table
+  const tbody=document.getElementById('cal-tbody');
+  tbody.innerHTML=sorted.map(([s,tn])=>`
+    <tr>
+      <td>${s||'ND'}</td>
+      <td>${fmtTn(tn)}</td>
+      <td>${(bySizeFcl[s]||0).toFixed(1)}</td>
+      <td>${bySizeOps[s]||0}</td>
+      <td>${(tn/totTn*100).toFixed(1)}%</td>
+    </tr>`).join('');
+
+  // Cross table: top sizes × top types
+  const topSizes=sorted.slice(0,10).map(([s])=>s);
+  const allTypes=[...new Set(filteredRows.map(r=>TYPES[r[5]]))].sort();
+  const thead=document.getElementById('cal-cross-head');
+  thead.innerHTML='<tr><th style="text-align:left">Calibre</th>'+allTypes.map(t=>`<th>${t}</th>`).join('')+'</tr>';
+  const cbody=document.getElementById('cal-cross-body');
+  cbody.innerHTML=topSizes.map(s=>{
+    const row=crossMap[s]||{};
+    return `<tr><td>${s}</td>${allTypes.map(t=>`<td>${row[t]?fmtTn(row[t]):'—'}</td>`).join('')}</tr>`;
+  }).join('');
+}
+
+// ── DETAIL PANEL ──────────────────────────────────────────
+function openDetail(r){
+  const exp=EXPS[r[3]]||'?', imp=IMPS[r[4]]||'?';
+  document.getElementById('dp-title').textContent=exp.length>40?exp.slice(0,38)+'…':exp;
+  document.getElementById('dp-sub').textContent='→ '+imp;
+  const related=ROWS.filter(row=>row[3]===r[3]&&row[4]===r[4]);
+  let tot=0,totFcl=0,totFob=0;
+  const byM={},byT={};
+  related.forEach(row=>{
+    const wt=row[8]/10,fcl=row[10]/10;
+    tot+=wt;totFcl+=fcl;totFob+=row[9];
+    byM[PERIODS[row[0]]]=(byM[PERIODS[row[0]]]||0)+wt;
+    byT[TYPES[row[5]]]=(byT[TYPES[row[5]]]||0)+wt;
+  });
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-kpis">
+      <div class="dp-kpi"><div class="dp-kpi-val">${fmtTn(tot)}</div><div class="dp-kpi-lbl">Total Tn</div></div>
+      <div class="dp-kpi"><div class="dp-kpi-val">${related.length}</div><div class="dp-kpi-lbl">Operaciones</div></div>
+      <div class="dp-kpi"><div class="dp-kpi-val">${fmtFob(totFob)}</div><div class="dp-kpi-lbl">FOB Total</div></div>
+    </div>
+    <div>
+      <div class="dp-section-title">Por mes (últimos)</div>
+      ${Object.entries(byM).sort().slice(-12).map(([m,v])=>`<div class="dp-row"><span class="dp-row-key">${m}</span><span class="dp-row-val">${fmtTn(v)} Tn</span></div>`).join('')}
+    </div>
+    <div>
+      <div class="dp-section-title">Por tipo de producto</div>
+      ${Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div class="dp-row"><span class="dp-row-key">${TYPE_ICONS[t]||''} ${t}</span><span class="dp-row-val">${fmtTn(v)} Tn</span></div>`).join('')}
+    </div>
+    <div>
+      <div class="dp-section-title">Esta operación</div>
+      <div class="dp-row"><span class="dp-row-key">Período</span><span class="dp-row-val">${PERIODS[r[0]]}</span></div>
+      <div class="dp-row"><span class="dp-row-key">Origen</span><span class="dp-row-val">${flag(ORIS[r[1]])} ${ORIS[r[1]]}</span></div>
+      <div class="dp-row"><span class="dp-row-key">Destino</span><span class="dp-row-val">${flag(DSTS[r[2]])} ${DSTS[r[2]]}</span></div>
+      <div class="dp-row"><span class="dp-row-key">Tipo</span><span class="dp-row-val">${TYPE_ICONS[TYPES[r[5]]]||''} ${TYPES[r[5]]}</span></div>
+      <div class="dp-row"><span class="dp-row-key">Calibre</span><span class="dp-row-val">${SIZES[r[6]]||'—'}</span></div>
+      <div class="dp-row"><span class="dp-row-key">Peso</span><span class="dp-row-val">${(r[8]/10).toFixed(1)} Tn</span></div>
+      <div class="dp-row"><span class="dp-row-key">FCLs</span><span class="dp-row-val">${(r[10]/10).toFixed(1)}</span></div>
+      <div class="dp-row"><span class="dp-row-key">FOB</span><span class="dp-row-val">${r[9]>0?fmtFob(r[9]):'—'}</span></div>
+      <div class="dp-row"><span class="dp-row-key">DB</span><span class="dp-row-val">${SRCS[r[7]]}</span></div>
+    </div>`;
+  document.getElementById('detail-panel').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closePanel(){
+  document.getElementById('detail-panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── EXPORT TO EXCEL ───────────────────────────────────────
+// Genera un .xlsx real (zip + SpreadsheetML) sin librerías externas,
+// exportando exactamente la selección actual (filteredRows).
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const xlCellS=v=>`<c t="inlineStr"><is><t>${xmlEsc(v==null?'':v)}</t></is></c>`;
+const xlCellN=v=>`<c><v>${v}</v></c>`;
+
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+
+async function makeZip(files){
+  const enc=new TextEncoder();
+  const canDeflate=typeof CompressionStream!=='undefined';
+  const parts=[],central=[];let offset=0;
+  for(const f of files){
+    const data=enc.encode(f.text);
+    const nameB=enc.encode(f.name);
+    const crc=crc32(data);
+    let method=0,comp=data;
+    if(canDeflate){
+      try{
+        const stream=new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        comp=new Uint8Array(await new Response(stream).arrayBuffer());
+        method=8;
+      }catch(e){comp=data;method=0;}
+    }
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(8,method,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,comp.length,true);lh.setUint32(22,data.length,true);
+    lh.setUint16(26,nameB.length,true);
+    parts.push(new Uint8Array(lh.buffer),nameB,comp);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(10,method,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,comp.length,true);ch.setUint32(24,data.length,true);
+    ch.setUint16(28,nameB.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),nameB);
+    offset+=30+nameB.length+comp.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const eocd=new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0,0x06054b50,true);eocd.setUint16(8,files.length,true);eocd.setUint16(10,files.length,true);
+  eocd.setUint32(12,cdSize,true);eocd.setUint32(16,offset,true);
+  return new Blob([...parts,...central,new Uint8Array(eocd.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+function getActiveFilters(){
+  const out=[];
+  const sel=id=>Array.from(document.querySelectorAll(`#${id} input:checked`)).map(el=>el.nextElementSibling.textContent.trim());
+  const groups=[['src-checks','Base de datos'],['year-checks','Año'],['month-checks','Mes'],['ori-checks','País origen'],['type-checks','Tipo producto'],['size-checks','Calibre']];
+  groups.forEach(([id,lbl])=>{const v=sel(id);if(v.length)out.push([lbl,v.join(', ')]);});
+  if(searchSel.dst.size)out.push(['País destino',[...searchSel.dst].map(i=>DSTS[i]).join(', ')]);
+  if(searchSel.exp.size)out.push(['Exportador',[...searchSel.exp].map(i=>EXPS[i]).join(', ')]);
+  if(searchSel.imp.size)out.push(['Importador',[...searchSel.imp].map(i=>IMPS[i]).join(', ')]);
+  return out;
+}
+
+async function exportExcel(){
+  const btns=document.querySelectorAll('.btn-export');
+  btns.forEach(b=>{b.disabled=true;b.dataset.txt=b.textContent;b.textContent='⏳ Generando…';});
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    // Hoja 1: Datos (la selección actual, en el orden visible)
+    const headers=['Período','Origen','Exportador','Importador','Destino','Tipo','Calibre','Cosecha','Tn','FCLs','FOB USD','DB'];
+    const widths=[10,16,34,34,20,12,12,9,9,8,13,10];
+    const cols='<cols>'+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>';
+    const rp=['<row>'+headers.map(xlCellS).join('')+'</row>'];
+    filteredRows.forEach(r=>{
+      rp.push('<row>'+
+        xlCellS(PERIODS[r[0]])+xlCellS(ORIS[r[1]])+xlCellS(EXPS[r[3]])+xlCellS(IMPS[r[4]])+
+        xlCellS(DSTS[r[2]])+xlCellS(TYPES[r[5]])+xlCellS(SIZES[r[6]])+xlCellS(COSECHAS[r[11]])+
+        xlCellN((r[8]/10).toFixed(1))+xlCellN((r[10]/10).toFixed(1))+xlCellN(r[9])+xlCellS(SRCS[r[7]])+
+        '</row>');
+    });
+    const sheet1='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+rp.join('')+'</sheetData></worksheet>';
+
+    // Hoja 2: Filtros aplicados + totales
+    let totTn=0,totFcl=0,totFob=0;
+    filteredRows.forEach(r=>{totTn+=r[8]/10;totFcl+=r[10]/10;totFob+=r[9];});
+    const filters=getActiveFilters();
+    let fr='<row>'+xlCellS('Filtro')+xlCellS('Selección')+'</row>';
+    if(!filters.length)fr+='<row>'+xlCellS('(sin filtros)')+xlCellS('Todos los registros')+'</row>';
+    else filters.forEach(([k,v])=>fr+='<row>'+xlCellS(k)+xlCellS(v)+'</row>');
+    fr+='<row/>';
+    const d=new Date();
+    const stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    [['Registros',filteredRows.length],['Toneladas',totTn.toFixed(1)],['FCLs',totFcl.toFixed(1)],['FOB USD',Math.round(totFob)]].forEach(([k,v])=>fr+='<row>'+xlCellS(k)+xlCellN(v)+'</row>');
+    fr+='<row>'+xlCellS('Fecha export')+xlCellS(stamp)+'</row>';
+    const sheet2='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="70" customWidth="1"/></cols><sheetData>'+fr+'</sheetData></worksheet>';
+
+    const blob=await makeZip([
+      {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+      {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Datos" sheetId="1" r:id="rId1"/><sheet name="Filtros" sheetId="2" r:id="rId2"/></sheets></workbook>'},
+      {name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'},
+      {name:'xl/worksheets/sheet1.xml',text:sheet1},
+      {name:'xl/worksheets/sheet2.xml',text:sheet2}
+    ]);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`Latinut_ERP_Export_${stamp}.xlsx`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  }catch(e){
+    alert('Error al generar el Excel: '+e.message);
+  }finally{
+    btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.txt;});
+  }
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function setTab(name){
+  currentTab=name;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelector('.sidebar').style.display=name==='importar'?'none':'';
+  document.querySelectorAll('.tab-content').forEach(t=>{t.classList.toggle('active',t.id==='tab-'+name);});
+  if(name==='dashboard')renderDashboard();
+  else if(name==='tabla')renderTable(filteredRows,tblPage);
+  else if(name==='ranking')renderRankings();
+  else if(name==='destinos')renderDestinos();
+  else if(name==='calibres')renderCalibres();
+  else if(name==='importar')renderImport();
+}
+
+// ── INIT ──────────────────────────────────────────────────
+function init(){
+  ['src-checks','year-checks','month-checks','ori-checks','type-checks','size-checks','quick-years'].forEach(id=>document.getElementById(id).innerHTML='');
+  ['dst','exp','imp'].forEach(k=>{searchSel[k].clear();document.getElementById(k+'-tags').innerHTML='';document.getElementById(k+'-search').value='';});
+  // Source
+  SRCS.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='check-row';
+    d.innerHTML=`<input type="checkbox" id="src-${i}" value="${i}"><label for="src-${i}">${s}</label>`;
+    document.getElementById('src-checks').appendChild(d);
+  });
+
+  // Years
+  const years=[...new Set(PERIODS.map(p=>p.substring(0,4)))].sort();
+  years.slice().reverse().slice(0,4).forEach(y=>{const s=document.createElement('span');s.className='qb';s.textContent=y;s.onclick=()=>quickFilter('year',y);document.getElementById('quick-years').appendChild(s);});
+  document.getElementById('brand-sub').textContent='ERP Intelligence '+(years[0]||'')+'–'+(years[years.length-1]||'');
+  years.forEach(y=>{
+    const d=document.createElement('div');d.className='check-row';
+    d.innerHTML=`<input type="checkbox" id="yr-${y}" value="${y}" data-year="${y}"><label for="yr-${y}">${y}</label>`;
+    document.getElementById('year-checks').appendChild(d);
+  });
+
+  // Months
+  const months=[['01','Enero'],['02','Febrero'],['03','Marzo'],['04','Abril'],['05','Mayo'],['06','Junio'],['07','Julio'],['08','Agosto'],['09','Septiembre'],['10','Octubre'],['11','Noviembre'],['12','Diciembre']];
+  months.forEach(([m,name])=>{
+    const d=document.createElement('div');d.className='check-row';
+    d.innerHTML=`<input type="checkbox" id="mo-${m}" value="${m}" data-month="${m}"><label for="mo-${m}">${name}</label>`;
+    document.getElementById('month-checks').appendChild(d);
+  });
+
+  // Origins
+  ORIS.forEach((o,i)=>{
+    const d=document.createElement('div');d.className='check-row';
+    const f=FLAGS[o]||'🏳️';
+    d.innerHTML=`<input type="checkbox" id="ori-${i}" value="${i}"><label for="ori-${i}">${f} ${o}</label>`;
+    document.getElementById('ori-checks').appendChild(d);
+  });
+
+  // Types
+  TYPES.forEach((t,i)=>{
+    const icons={'RAW':'🥜','BLANCHED':'✨','SPLIT BL':'✂️','SPLIT':'✂️','OIL':'🫙','PASTE':'🧈','FLOUR':'🌾','ROASTED':'🔥','FRIED':'🍳','INSHELL':'🐚','OILCAKE':'📦','OTHER':'📦'};
+    const d=document.createElement('div');d.className='check-row';
+    d.innerHTML=`<input type="checkbox" id="tc-${i}" value="${i}"><label for="tc-${i}">${icons[t]||''} ${t}</label>`;
+    document.getElementById('type-checks').appendChild(d);
+  });
+
+  // Sizes - count and show top ones
+  const sizeCounts=new Array(SIZES.length).fill(0);
+  ROWS.forEach(r=>sizeCounts[r[6]]++);
+  const topSizes=SIZES.map((s,i)=>({s,i,c:sizeCounts[i]})).filter(x=>x.s&&x.c>10).sort((a,b)=>b.c-a.c).slice(0,20);
+  topSizes.forEach(({s,i})=>{
+    const d=document.createElement('div');d.className='check-row';
+    d.innerHTML=`<input type="checkbox" id="sz-${i}" value="${i}"><label for="sz-${i}">${s}</label><span class="cnt">${sizeCounts[i]}</span>`;
+    document.getElementById('size-checks').appendChild(d);
+  });
+
+  // Init search lists
+  initSearchList('dst',Array.from({length:Math.min(50,DSTS.length)},(_,i)=>i));
+  initSearchList('exp',Array.from({length:Math.min(50,EXPS.length)},(_,i)=>i));
+  initSearchList('imp',Array.from({length:Math.min(50,IMPS.length)},(_,i)=>i));
+
+  filteredRows=[...ROWS];
+  updateAll();
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

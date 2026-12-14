@@ -1,0 +1,4 @@
+# Los datos viven solo en Google Sheets: nunca subir planillas al repo
+*.csv
+*.xlsx
+*.xls

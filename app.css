@@ -1,0 +1,60 @@
+/* ── Pantalla de acceso / configuración ───────────────────── */
+.gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,var(--teal) 0%,var(--dark) 100%);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate.hidden{display:none}
+.gate-card{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:460px;padding:34px 34px 28px}
+.gate-brand{font-size:22px;font-weight:900;color:var(--teal);letter-spacing:.5px}
+.gate-sub{font-size:11px;color:var(--gray2);text-transform:uppercase;letter-spacing:.1em;margin:2px 0 22px}
+.gate h2{font-size:15px;color:var(--dark);margin-bottom:6px}
+.gate p{font-size:13px;color:var(--gray);line-height:1.5;margin-bottom:14px}
+.gate label{display:block;font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 5px}
+.gate input[type=text]{width:100%;border:1.5px solid var(--gray3);border-radius:9px;padding:10px 12px;font-size:13px;outline:none}
+.gate input[type=text]:focus{border-color:var(--teal3)}
+.gate .hint{font-size:11px;color:var(--gray2);margin-top:4px}
+.gate-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;background:var(--teal);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;cursor:pointer}
+.gate-btn:hover{background:var(--teal2)}
+.gate-btn.google{background:#fff;color:#3c4043;border:1.5px solid #dadce0}
+.gate-btn.google:hover{background:#f7f8f8}
+.gate-btn[disabled]{opacity:.5;cursor:default}
+.gate-link{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--teal2);cursor:pointer;text-decoration:underline}
+.gate-err{background:#FDECEC;color:var(--red);border-radius:9px;padding:10px 12px;font-size:12px;margin-top:14px;display:none;line-height:1.45}
+.gate-err.show{display:block}
+.spinner{width:38px;height:38px;border:4px solid var(--teal-l);border-top-color:var(--teal3);border-radius:50%;animation:spin 1s linear infinite;margin:10px auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gate-center{text-align:center}
+
+/* ── Usuario en la barra superior ─────────────────────────── */
+.user-box{display:flex;align-items:center;gap:6px;margin-left:8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.2)}
+.user-email{font-size:11px;color:rgba(255,255,255,.75);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer}
+.icon-btn:hover{background:var(--gold);border-color:var(--gold)}
+
+/* ── Pestaña Importar ─────────────────────────────────────── */
+#tab-importar.active{display:flex;flex-direction:column;gap:16px}
+.imp-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px 22px}
+.imp-title{font-size:14px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.imp-sub{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.5}
+.imp-stats{display:flex;gap:28px;flex-wrap:wrap}
+.imp-stat-val{font-size:18px;font-weight:800;color:var(--teal)}
+.imp-stat-lbl{font-size:10px;color:var(--gray2);text-transform:uppercase;letter-spacing:.06em}
+.imp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.imp-btn{background:var(--teal);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.imp-btn:hover{background:var(--teal2)}
+.imp-btn.gold{background:var(--gold)}
+.imp-btn.gold:hover{background:var(--gold2)}
+.imp-btn.ghost{background:var(--teal-l);color:var(--teal)}
+.imp-btn[disabled]{opacity:.45;cursor:default}
+.map-table{width:100%;border-collapse:collapse;font-size:12px}
+.map-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray2);padding:6px 8px;border-bottom:1px solid var(--gray3)}
+.map-table td{padding:6px 8px;border-bottom:1px solid var(--teal-xl);vertical-align:middle}
+.map-table select,.map-table input,.imp-card select,.imp-card input[type=text]{border:1.5px solid var(--gray3);border-radius:7px;padding:6px 8px;font-size:12px;width:100%;background:#fff}
+.req{color:var(--red);font-weight:800}
+.prev-wrap{overflow:auto;max-height:320px;border:1px solid var(--gray3);border-radius:9px}
+.prev-table{border-collapse:collapse;font-size:11px;width:100%}
+.prev-table th{position:sticky;top:0;background:var(--teal);color:#fff;padding:6px 8px;text-align:left;white-space:nowrap}
+.prev-table td{padding:5px 8px;border-bottom:1px solid var(--teal-xl);white-space:nowrap}
+.prev-table tr.bad td{background:#FDECEC}
+.warn-box{background:var(--gold-l);border:1px solid #F0D9A8;color:#7A5410;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.5;margin-top:12px}
+.ok-box{background:#E6F4EC;border:1px solid #BFE3CC;color:var(--grn);border-radius:9px;padding:10px 12px;font-size:12px;margin-top:12px}
+.err-box{background:#FDECEC;border:1px solid #F4C4C4;color:var(--red);border-radius:9px;padding:10px 12px;font-size:12px;margin-top:12px}
+.progress{height:8px;background:var(--teal-l);border-radius:8px;overflow:hidden;margin-top:12px}
+.progress>div{height:100%;background:var(--teal3);width:0;transition:width .2s}
