@@ -434,9 +434,18 @@ function pickSheet(name) {
   if (h < 0) h = 0;
   IMP.headers = (all[h] || []).map(c => String(c).trim());
   IMP.values = all.slice(h + 1).filter(r => r.some(c => c !== '' && c != null));
-  IMP.map = autoMap(IMP.headers);
-  IMP.kg = IMP.map.toneladas != null && /\bkg|kilo/.test(normH(IMP.headers[IMP.map.toneladas]));
   IMP.fixed = {};
+  IMP.datamar = null;
+  if (window.Datamar && Datamar.isDatamar(IMP.headers)) {
+    // Export de Datamar: filtrar maní y derivados y pasar al formato del ERP
+    const res = Datamar.convert(IMP.headers, IMP.values);
+    IMP.datamar = res;
+    IMP.headers = HEADER.slice();
+    IMP.values = res.records.map(r => HEADER.map(k => r[k]));
+    IMP.fixed = {fuente: '2025-26'};
+  }
+  IMP.map = autoMap(IMP.headers);
+  IMP.kg = !IMP.datamar && IMP.map.toneladas != null && /\bkg|kilo/.test(normH(IMP.headers[IMP.map.toneladas]));
   IMP.allowDup = false;
   renderImport();
 }
@@ -485,6 +494,17 @@ function renderPreview() {
       <div><div class="imp-stat-val" style="color:${bad.length ? 'var(--red)' : 'var(--teal)'}">${bad.length.toLocaleString('es-AR')}</div><div class="imp-stat-lbl">Con errores (se omiten)</div></div>
       <div><div class="imp-stat-val">${round1(totTn).toLocaleString('es-AR')}</div><div class="imp-stat-lbl">Toneladas</div></div>
     </div>`;
+  if (IMP.datamar) {
+    const dm = IMP.datamar;
+    const ex = Object.entries(dm.excluded).sort((a, b) => b[1].tn - a[1].tn);
+    const exN = ex.reduce((a, [, v]) => a + v.n, 0), exTn = ex.reduce((a, [, v]) => a + v.tn, 0);
+    h += `<div class="ok-box">📦 <b>Formato Datamar detectado.</b> Se tomaron <b>${dm.records.length.toLocaleString('es-AR')}</b> filas de maní y derivados y se descartaron <b>${exN.toLocaleString('es-AR')}</b> filas de otros productos (${round1(exTn).toLocaleString('es-AR')} tn). Tipo, calibre y cosecha se sacan de la descripción del BL.</div>
+    <details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;color:var(--teal2)">Ver productos descartados</summary>
+    <table class="map-table" style="margin-top:6px"><thead><tr><th>Posición</th><th>Filas</th><th>Tn</th><th>Ejemplo</th></tr></thead><tbody>
+    ${ex.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.n}</td><td>${round1(v.tn).toLocaleString('es-AR')}</td><td style="color:var(--gray)">${esc(v.ej)}</td></tr>`).join('')}
+    </tbody></table></details>
+    ${dm.byDesc.length ? `<div class="warn-box">Incluidas por la descripción, aunque la posición arancelaria no es de maní (revisalas): <br>${dm.byDesc.map(r => `• ${esc(r._desc.slice(0, 110))} (${r.toneladas} tn)`).join('<br>')}</div>` : ''}`;
+  }
   if (missingReq.length) h += `<div class="err-box">Faltan campos obligatorios: <b>${missingReq.join(', ')}</b>. Elegí la columna o escribí un valor fijo.</div>`;
   h += `<table class="map-table" style="max-width:560px"><thead><tr><th>Período</th><th>Origen</th><th>Filas</th><th>Tn</th><th></th></tr></thead><tbody>
     ${Object.keys(sum).sort().map(k => { const [p, o] = k.split('|'); const s = sum[k]; return `<tr><td>${p}</td><td>${esc(o)}</td><td>${s.n}</td><td>${round1(s.tn).toLocaleString('es-AR')}</td><td>${s.dup ? '<span style="color:var(--gold);font-weight:700">⚠ ya existe</span>' : '<span style="color:var(--grn)">nuevo</span>'}</td></tr>`; }).join('')}
